@@ -31,7 +31,7 @@ export function VirtualFit(){
  const tick=(time:number)=>{if(!running)return;const dt=last?Math.min(40,time-last):16;last=time;
  sx+=(tx-sx)*.06;sy+=(ty-sy)*.06;intro=reduced?1:Math.min(1,intro+.012);
  if(!drag.current)pos.current+= (targetRef.current-pos.current)*(reduced?1:.11);
- if(Math.abs(targetRef.current-pos.current)<.02){const next=mod(Math.round(targetRef.current),5);if(next!==shownRef.current){shownRef.current=next;setPrevious(ITEMS[shownRef.current]);setActive(next);setColour(0);setScan(!reduced);if(!reduced)window.setTimeout(()=>setScan(false),950);}}
+ if(Math.abs(targetRef.current-pos.current)<.02){const next=mod(Math.round(targetRef.current),5);if(next!==shownRef.current){shownRef.current=next;setPrevious(ITEMS[shownRef.current]);setActive(next);setColour(0);setScan(!reduced);if(reduced)setPrevious(ITEMS[next]);}}
  const ie=1-Math.pow(1-intro,3),W=window.innerWidth,H=window.innerHeight,small=W<=767;
  const xs=(small?[0,.36,.5,.56,.6,.62]:[0,.215,.345,.432,.49,.52]).map(v=>v*W);
  const xAt=(a:number)=>{const k=Math.min(4,Math.floor(a)),f=Math.min(1,a-k);return xs[k]+(xs[k+1]-xs[k])*f;};
@@ -52,6 +52,7 @@ export function VirtualFit(){
  },[]);
  const shownRef=useRef(0);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='ArrowRight'){e.preventDefault();choose(targetRef.current+1);}if(e.key==='ArrowLeft'){e.preventDefault();choose(targetRef.current-1);}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[choose]);
+ useEffect(()=>{if(!scan)return;const timer=window.setTimeout(()=>{setPrevious(ITEMS[active]);setScan(false);},950);return()=>window.clearTimeout(timer);},[scan,active]);
  const onDown=(e:React.PointerEvent<HTMLDivElement>)=>{if((e.target as HTMLElement).closest('button'))return;drag.current={x:e.clientX,p:pos.current,last:performance.now(),velocity:0,start:e.clientX};setHint('DRAG');stage.current?.setPointerCapture(e.pointerId);};
  const onMove=(e:React.PointerEvent<HTMLDivElement>)=>{if(!drag.current)return;const now=performance.now(),dx=e.clientX-drag.current.x;pos.current=drag.current.p-dx/(window.innerWidth*(window.innerWidth<=767?.36:.215));drag.current.velocity=(e.clientX-drag.current.start)/(now-drag.current.last||1);};
  const onUp=()=>{if(!drag.current)return;const d=drag.current;drag.current=null;choose(Math.round(pos.current-d.velocity*3.2));};
