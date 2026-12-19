@@ -1,8 +1,9 @@
 'use client';
 
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import type {PointerEvent,WheelEvent} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,ShoppingBag,CalendarDays,UserRound,Shirt,ArrowUpRight,MoveHorizontal} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ShoppingBag,CalendarDays,UserRound,Shirt,ArrowUpRight} from 'lucide-react';
 
 const ROOM='https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_080623_c94c85a3-23d5-4a0c-afff-41be1b5b8191.png&w=2400&q=85';
 const MODEL='https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_080717_e02cb856-b812-4c9b-9b86-8a741c7f65eb.png&w=2688&q=85';
@@ -28,10 +29,10 @@ export function VirtualFit(){
  useEffect(()=>{let frame=0,intro=0,sx=0,sy=0,tx=0,ty=0,cx=0,cy=0;let last=0;let running=true;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const move=(e:PointerEvent)=>{tx=(e.clientX/window.innerWidth)-.5;ty=(e.clientY/window.innerHeight)-.5;};
- const tick=(time:number)=>{if(!running)return;const dt=last?Math.min(40,time-last):16;last=time;
+ const tick=(time:number)=>{if(!running)return;last=time;
  sx+=(tx-sx)*.06;sy+=(ty-sy)*.06;intro=reduced?1:Math.min(1,intro+.012);
  if(!drag.current)pos.current+= (targetRef.current-pos.current)*(reduced?1:.11);
- if(Math.abs(targetRef.current-pos.current)<.02){const next=mod(Math.round(targetRef.current),5);if(next!==shownRef.current){shownRef.current=next;setPrevious(ITEMS[shownRef.current]);setActive(next);setColour(0);setScan(!reduced);if(reduced)setPrevious(ITEMS[next]);}}
+ if(Math.abs(targetRef.current-pos.current)<.02){const next=mod(Math.round(targetRef.current),5);if(next!==shownRef.current){const old=shownRef.current;shownRef.current=next;setPrevious(ITEMS[old]);setActive(next);setColour(0);setScan(!reduced);if(reduced)setPrevious(ITEMS[next]);}}
  const ie=1-Math.pow(1-intro,3),W=window.innerWidth,H=window.innerHeight,small=W<=767;
  const xs=(small?[0,.36,.5,.56,.6,.62]:[0,.215,.345,.432,.49,.52]).map(v=>v*W);
  const xAt=(a:number)=>{const k=Math.min(4,Math.floor(a)),f=Math.min(1,a-k);return xs[k]+(xs[k+1]-xs[k])*f;};
@@ -53,11 +54,11 @@ export function VirtualFit(){
  const shownRef=useRef(0);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='ArrowRight'){e.preventDefault();choose(targetRef.current+1);}if(e.key==='ArrowLeft'){e.preventDefault();choose(targetRef.current-1);}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[choose]);
  useEffect(()=>{if(!scan)return;const timer=window.setTimeout(()=>{setPrevious(ITEMS[active]);setScan(false);},950);return()=>window.clearTimeout(timer);},[scan,active]);
- const onDown=(e:React.PointerEvent<HTMLDivElement>)=>{if((e.target as HTMLElement).closest('button'))return;drag.current={x:e.clientX,p:pos.current,last:performance.now(),velocity:0,start:e.clientX};setHint('DRAG');stage.current?.setPointerCapture(e.pointerId);};
+ const onDown=(e:PointerEvent<HTMLDivElement>)=>{if((e.target as HTMLElement).closest('button'))return;drag.current={x:e.clientX,p:pos.current,last:performance.now(),velocity:0,start:e.clientX};setHint('DRAG');stage.current?.setPointerCapture(e.pointerId);};
  const onMove=(e:React.PointerEvent<HTMLDivElement>)=>{if(!drag.current)return;const now=performance.now(),dx=e.clientX-drag.current.x;pos.current=drag.current.p-dx/(window.innerWidth*(window.innerWidth<=767?.36:.215));drag.current.velocity=(e.clientX-drag.current.start)/(now-drag.current.last||1);};
  const onUp=()=>{if(!drag.current)return;const d=drag.current;drag.current=null;choose(Math.round(pos.current-d.velocity*3.2));};
  const wheel=useRef(0),wheelAt=useRef(0);
- const onWheel=(e:React.WheelEvent)=>{wheel.current+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(wheel.current)>60&&performance.now()-wheelAt.current>260){choose(targetRef.current+(wheel.current>0?1:-1));wheel.current=0;wheelAt.current=performance.now();}};
+ const onWheel=(e:WheelEvent)=>{wheel.current+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(wheel.current)>60&&performance.now()-wheelAt.current>260){choose(targetRef.current+(wheel.current>0?1:-1));wheel.current=0;wheelAt.current=performance.now();}};
  const selectCard=(i:number)=>choose(i);
  return <section className="vf" aria-label="VirtualFit spatial try-on">
   <div className="vf-room" style={{backgroundImage:`url("${ROOM}")`}}/>
