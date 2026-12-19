@@ -36,7 +36,7 @@ export function VirtualFit(){
  const ie=1-Math.pow(1-intro,3),W=window.innerWidth,H=window.innerHeight,small=W<=767;
  const xs=(small?[0,.36,.5,.56,.6,.62]:[0,.215,.345,.432,.49,.52]).map(v=>v*W);
  const xAt=(a:number)=>{const k=Math.min(4,Math.floor(a)),f=Math.min(1,a-k);return xs[k]+(xs[k+1]-xs[k])*f;};
- cardRefs.current.forEach((el,i)=>{if(!el)return;const u=mod(i-pos.current+5,10)-5,a=Math.abs(u),sg=Math.sign(u);let s,z,ry,blur=0,opacity=1;
+ cardRefs.current.forEach((el,i)=>{if(!el)return;const u=mod(i-pos.current+5,10)-5,a=Math.abs(u),sg=Math.sign(u);let s:number,z:number,ry:number,blur=0,opacity=1;
  if(a<1){s=.55+.45*a;z=-260*(1-a);opacity=a;ry=-sg*16*a;}else{s=1/(1+.3*Math.pow(a-1,1.15));z=-110*(a-1);ry=-sg*(16+9*Math.min(2,a-1));blur=Math.max(0,a-1.6)*2.4;}
  if(a>3.4)opacity=1-(a-3.4)/.8;
  const bob=reduced?0:Math.sin(time*.0011+i*1.7)*H*.006*Math.min(1,a),y=bob-(1-s)*H*.04;
