@@ -67,7 +67,6 @@ html{scroll-behavior:smooth;scroll-padding-top:110px}.header-waitlist{white-spac
 
 
 /* VirtualFit spatial try-on */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 .vf{--ease:cubic-bezier(.2,.8,.2,1);--sans:"Inter",system-ui,-apple-system,sans-serif;--MH:min(78vh,62vw);--CW:min(14.8vw,33vh);position:relative;height:min(860px,calc(100svh - 127px));min-height:650px;overflow:hidden;background:#e9e4dc;color:#fff;font-family:var(--sans);isolation:isolate;touch-action:pan-y}
 .vf *{box-sizing:border-box}.vf button{font:inherit}.vf-room{position:absolute;inset:-3%;z-index:0;background-position:center;background-size:cover;filter:blur(2.5px) saturate(1.05);transform:scale(1.08);will-change:transform}.vf-room:after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(255,252,246,.10),rgba(40,30,20,.16))}
 .vf-ghost{position:absolute;z-index:2;top:calc(50% - var(--MH)*.42);left:50%;transform:translate(-50%,-16px);display:flex;gap:.015em;font-size:calc(var(--MH)*.42);font-weight:900;line-height:.8;letter-spacing:-.04em;color:rgba(255,255,255,.3);-webkit-text-stroke:1px rgba(255,255,255,.35);text-shadow:0 1px 0 rgba(255,255,255,.35);pointer-events:none}
