@@ -21,15 +21,15 @@ const TABS=['Tops','Bottoms','Outerwear','Shoes','Accessories'];
 const mod=(n:number,m:number)=>((n%m)+m)%m;
 export function VirtualFit(){
  const stage=useRef<HTMLDivElement>(null),cardRefs=useRef<(HTMLButtonElement|null)[]>([]),cursor=useRef<HTMLDivElement>(null);
- const [target,setTarget]=useState(0),[active,setActive]=useState(0),[size,setSize]=useState('M'),[colour,setColour]=useState(0),[tab,setTab]=useState('Tops'),[hint,setHint]=useState('DRAG');
+ const [active,setActive]=useState(0),[size,setSize]=useState('M'),[colour,setColour]=useState(0),[tab,setTab]=useState('Tops'),[hint,setHint]=useState('DRAG');
  const [scan,setScan]=useState(true),[previous,setPrevious]=useState(ITEMS[0]);
  const pos=useRef(0),targetRef=useRef(0),shownRef=useRef(0),drag=useRef<{x:number;p:number;last:number;velocity:number;start:number}|null>(null);
  const shown=ITEMS[active%5],cards=useMemo(()=>Array.from({length:10},(_,i)=>ITEMS[i%5]),[]);
- const choose=useCallback((next:number)=>{targetRef.current=next;setTarget(next);},[]);
- useEffect(()=>{let frame=0,intro=0,sx=0,sy=0,tx=0,ty=0,cx=0,cy=0;let last=0;let running=true;
+ const choose=useCallback((next:number)=>{targetRef.current=next;},[]);
+ useEffect(()=>{let frame=0,intro=0,sx=0,sy=0,tx=0,ty=0,cx=0,cy=0;let running=true;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const move=(e:PointerEvent)=>{tx=(e.clientX/window.innerWidth)-.5;ty=(e.clientY/window.innerHeight)-.5;};
- const tick=(time:number)=>{if(!running)return;last=time;
+ const tick=(time:number)=>{if(!running)return;
  sx+=(tx-sx)*.06;sy+=(ty-sy)*.06;intro=reduced?1:Math.min(1,intro+.012);
  if(!drag.current)pos.current+= (targetRef.current-pos.current)*(reduced?1:.11);
  if(Math.abs(targetRef.current-pos.current)<.02){const next=mod(Math.round(targetRef.current),5);if(next!==shownRef.current){const old=shownRef.current;shownRef.current=next;setPrevious(ITEMS[old]);setActive(next);setColour(0);setScan(!reduced);if(reduced)setPrevious(ITEMS[next]);}}
