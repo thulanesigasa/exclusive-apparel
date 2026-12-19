@@ -23,7 +23,7 @@ export function VirtualFit(){
  const stage=useRef<HTMLDivElement>(null),cardRefs=useRef<(HTMLButtonElement|null)[]>([]),cursor=useRef<HTMLDivElement>(null);
  const [target,setTarget]=useState(0),[active,setActive]=useState(0),[size,setSize]=useState('M'),[colour,setColour]=useState(0),[tab,setTab]=useState('Tops'),[hint,setHint]=useState('DRAG');
  const [scan,setScan]=useState(true),[previous,setPrevious]=useState(ITEMS[0]);
- const pos=useRef(0),targetRef=useRef(0),drag=useRef<{x:number;p:number;last:number;velocity:number;start:number}|null>(null);
+ const pos=useRef(0),targetRef=useRef(0),shownRef=useRef(0),drag=useRef<{x:number;p:number;last:number;velocity:number;start:number}|null>(null);
  const shown=ITEMS[active%5],cards=useMemo(()=>Array.from({length:10},(_,i)=>ITEMS[i%5]),[]);
  const choose=useCallback((next:number)=>{targetRef.current=next;setTarget(next);},[]);
  useEffect(()=>{let frame=0,intro=0,sx=0,sy=0,tx=0,ty=0,cx=0,cy=0;let last=0;let running=true;
@@ -51,7 +51,6 @@ export function VirtualFit(){
  // shownRef is deliberately updated inside the animation loop.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
- const shownRef=useRef(0);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='ArrowRight'){e.preventDefault();choose(targetRef.current+1);}if(e.key==='ArrowLeft'){e.preventDefault();choose(targetRef.current-1);}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[choose]);
  useEffect(()=>{if(!scan)return;const timer=window.setTimeout(()=>{setPrevious(ITEMS[active]);setScan(false);},950);return()=>window.clearTimeout(timer);},[scan,active]);
  const onDown=(e:PointerEvent<HTMLDivElement>)=>{if((e.target as HTMLElement).closest('button'))return;drag.current={x:e.clientX,p:pos.current,last:performance.now(),velocity:0,start:e.clientX};setHint('DRAG');stage.current?.setPointerCapture(e.pointerId);};
